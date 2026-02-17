@@ -1,0 +1,74 @@
+{
+  "state_patch": {
+    "flight": {
+      "options": [
+        {
+          "flight_id": "FL-001",
+          "airline": "Air France",
+          "flight_number": "AF-007",
+          "departure_airport": "JFK",
+          "arrival_airport": "CDG",
+          "departure_time": "2025-06-15T18:30:00Z",
+          "arrival_time": "2025-06-16T07:45:00Z",
+          "return_departure_time": "2025-06-22T10:00:00Z",
+          "return_arrival_time": "2025-06-22T12:30:00Z",
+          "duration_minutes": 435,
+          "stops": 0,
+          "cabin_class": "economy",
+          "price_per_person": 685.00,
+          "total_price": 1370.00,
+          "currency": "USD",
+          "baggage_included": true,
+          "refundable": false,
+          "pricing_valid_until": "2025-06-14T23:59:59Z"
+        },
+        {
+          "flight_id": "FL-002",
+          "airline": "Delta Air Lines",
+          "flight_number": "DL-420",
+          "departure_airport": "JFK",
+          "arrival_airport": "CDG",
+          "departure_time": "2025-06-15T21:00:00Z",
+          "arrival_time": "2025-06-16T10:20:00Z",
+          "return_departure_time": "2025-06-22T13:15:00Z",
+          "return_arrival_time": "2025-06-22T16:00:00Z",
+          "duration_minutes": 440,
+          "stops": 0,
+          "cabin_class": "economy",
+          "price_per_person": 720.00,
+          "total_price": 1440.00,
+          "currency": "USD",
+          "baggage_included": true,
+          "refundable": true,
+          "pricing_valid_until": "2025-06-14T23:59:59Z"
+        },
+        {
+          "flight_id": "FL-003",
+          "airline": "United Airlines",
+          "flight_number": "UA-57",
+          "departure_airport": "JFK",
+          "arrival_airport": "CDG",
+          "departure_time": "2025-06-15T14:00:00Z",
+          "arrival_time": "2025-06-16T04:10:00Z",
+          "return_departure_time": "2025-06-22T08:30:00Z",
+          "return_arrival_time": "2025-06-22T11:15:00Z",
+          "duration_minutes": 490,
+          "stops": 1,
+          "cabin_class": "economy",
+          "price_per_person": 540.00,
+          "total_price": 1080.00,
+          "currency": "USD",
+          "baggage_included": false,
+          "refundable": false,
+          "pricing_valid_until": "2025-06-14T23:59:59Z"
+        }
+      ],
+      "selected_option": null,
+      "pricing_valid_until": "2025-06-14T23:59:59Z",
+      "booking_status": "options_retrieved"
+    }
+  },
+  "next_edge": "FlightSelector",
+  "confidence": 0.93,
+  "escalation": false
+}

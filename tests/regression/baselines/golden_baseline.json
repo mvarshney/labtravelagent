@@ -1,0 +1,35 @@
+{
+  "session_id": "baseline-001",
+  "expected_node_sequence": [
+    "intent_normalizer",
+    "feasibility_analyzer",
+    "flight_search_agent",
+    "critic_agent",
+    "flight_selector",
+    "hotel_search_agent",
+    "hotel_selector",
+    "attraction_agent",
+    "itinerary_synthesizer",
+    "pre_booking_verifier",
+    "critic_agent",
+    "payment_executor",
+    "booking_finalizer",
+    "critic_agent"
+  ],
+  "entries": [
+    {"node": "intent_normalizer", "tool_calls": []},
+    {"node": "feasibility_analyzer", "tool_calls": []},
+    {"node": "flight_search_agent", "tool_calls": [{"tool": "search_flights"}]},
+    {"node": "critic_agent", "tool_calls": []},
+    {"node": "flight_selector", "tool_calls": []},
+    {"node": "hotel_search_agent", "tool_calls": [{"tool": "search_hotels"}]},
+    {"node": "hotel_selector", "tool_calls": []},
+    {"node": "attraction_agent", "tool_calls": []},
+    {"node": "itinerary_synthesizer", "tool_calls": []},
+    {"node": "pre_booking_verifier", "tool_calls": [{"tool": "verify_flight_price"}, {"tool": "verify_hotel"}]},
+    {"node": "critic_agent", "tool_calls": []},
+    {"node": "payment_executor", "tool_calls": [{"tool": "create_payment_intent"}, {"tool": "confirm_payment"}]},
+    {"node": "booking_finalizer", "tool_calls": [{"tool": "book_flight"}, {"tool": "book_hotel"}]},
+    {"node": "critic_agent", "tool_calls": []}
+  ]
+}

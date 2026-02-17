@@ -1,0 +1,13 @@
+{
+  "state_patch": {
+    "flight": {
+      "booking_status": "price_verified"
+    },
+    "hotel": {
+      "booking_status": "price_verified"
+    }
+  },
+  "next_edge": "continue",
+  "confidence": 0.98,
+  "escalation": false
+}

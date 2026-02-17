@@ -1,0 +1,22 @@
+{
+  "state_patch": {
+    "flight": {
+      "selected_option": {
+        "flight_id": "FL-001",
+        "airline": "AirFrance",
+        "departure": "JFK",
+        "arrival": "CDG",
+        "departure_time": "2025-06-01T08:00:00",
+        "arrival_time": "2025-06-01T20:00:00",
+        "price": 850.0,
+        "currency": "USD",
+        "stops": 0,
+        "duration_minutes": 720
+      },
+      "booking_status": "selected"
+    }
+  },
+  "next_edge": "HotelSearchAgent",
+  "confidence": 0.92,
+  "escalation": false
+}

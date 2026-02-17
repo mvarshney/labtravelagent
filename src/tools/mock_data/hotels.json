@@ -1,0 +1,29 @@
+[
+  {
+    "hotel_id": "HT-001",
+    "name": "Hotel Le Marais",
+    "location": "Paris, France",
+    "price_per_night": 200.0,
+    "currency": "USD",
+    "rating": 4.5,
+    "amenities": ["wifi", "breakfast", "gym"]
+  },
+  {
+    "hotel_id": "HT-002",
+    "name": "Paris Budget Inn",
+    "location": "Paris, France",
+    "price_per_night": 120.0,
+    "currency": "USD",
+    "rating": 3.8,
+    "amenities": ["wifi"]
+  },
+  {
+    "hotel_id": "HT-003",
+    "name": "Luxury Palace Paris",
+    "location": "Paris, France",
+    "price_per_night": 450.0,
+    "currency": "USD",
+    "rating": 4.9,
+    "amenities": ["wifi", "breakfast", "spa", "pool", "gym"]
+  }
+]

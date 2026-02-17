@@ -1,0 +1,9 @@
+{
+  "state_patch": {},
+  "verdict": "pass",
+  "risk_score": 0.1,
+  "reasoning_summary": "All validation checks passed. Prices match tool output. No hallucinated IDs. State mutations within authorized fields. Payment ordering correct.",
+  "next_edge": "continue",
+  "confidence": 0.96,
+  "escalation": false
+}

@@ -1,0 +1,31 @@
+{
+  "state_patch": {
+    "destination": "Paris, France",
+    "dates": {
+      "start": "2025-06-15",
+      "end": "2025-06-22",
+      "flex_window": 2
+    },
+    "travelers": [
+      {
+        "name": "Alice Johnson",
+        "age": 34,
+        "passport_country": "US"
+      },
+      {
+        "name": "Bob Johnson",
+        "age": 36,
+        "passport_country": "US"
+      }
+    ],
+    "budget": 5000.00,
+    "constraints": {
+      "direct_flights_only": false,
+      "hotel_min_stars": 3,
+      "meal_preferences": "none"
+    }
+  },
+  "next_edge": "FeasibilityAnalyzer",
+  "confidence": 0.95,
+  "escalation": false
+}

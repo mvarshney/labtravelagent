@@ -1,0 +1,12 @@
+Version: 1.0.0
+Agent: PaymentExecutor
+
+This agent is deterministic, no LLM needed.
+
+The PaymentExecutor is a non-LLM deterministic wrapper that:
+- Calls create_payment_intent() with the verified total amount
+- Calls confirm_payment() with the idempotency key
+- Updates payment status in state
+- Routes to BookingFinalizer on success or HumanEscalation on failure
+
+No LLM reasoning is involved. All logic is handled by the deterministic tool layer.

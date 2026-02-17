@@ -1,0 +1,30 @@
+{
+  "state_patch": {
+    "attractions": [
+      {
+        "attraction_id": "AT-001",
+        "name": "Eiffel Tower Summit Access",
+        "location": "Paris, France",
+        "price": 35.0,
+        "currency": "USD"
+      },
+      {
+        "attraction_id": "AT-002",
+        "name": "Louvre Museum Guided Tour",
+        "location": "Paris, France",
+        "price": 55.0,
+        "currency": "USD"
+      },
+      {
+        "attraction_id": "AT-003",
+        "name": "Seine River Dinner Cruise",
+        "location": "Paris, France",
+        "price": 95.0,
+        "currency": "USD"
+      }
+    ]
+  },
+  "next_edge": "ItinerarySynthesizer",
+  "confidence": 0.89,
+  "escalation": false
+}

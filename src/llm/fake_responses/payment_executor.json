@@ -1,0 +1,13 @@
+{
+  "state_patch": {
+    "payment": {
+      "status": "confirmed",
+      "idempotency_key": "PAY-20250613-001",
+      "payment_intent_id": "pi-mock-001",
+      "total_amount": 2050.00
+    }
+  },
+  "next_edge": "continue",
+  "confidence": 1.0,
+  "escalation": false
+}

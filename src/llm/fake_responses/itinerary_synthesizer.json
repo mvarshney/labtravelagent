@@ -1,0 +1,8 @@
+{
+  "state_patch": {
+    "itinerary_summary": "Paris Getaway - June 2025. Flight: AirFrance JFK->CDG Jun 1 08:00-20:00 ($850). Hotel: Hotel Le Marais, 6 nights ($200/night). Attractions: Eiffel Tower ($35), Louvre ($55), Seine Cruise ($95). Estimated total: $2385 of $3000 budget."
+  },
+  "next_edge": "PreBookingVerifier",
+  "confidence": 0.94,
+  "escalation": false
+}

@@ -1,0 +1,15 @@
+{
+  "state_patch": {
+    "flight": {
+      "booking_status": "booked",
+      "booking_id": "BK-FL-20250613-001"
+    },
+    "hotel": {
+      "booking_status": "booked",
+      "booking_id": "BK-HT-20250613-001"
+    }
+  },
+  "next_edge": "END",
+  "confidence": 0.99,
+  "escalation": false
+}

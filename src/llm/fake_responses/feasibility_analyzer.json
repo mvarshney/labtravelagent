@@ -1,0 +1,13 @@
+{
+  "state_patch": {
+    "constraints": {
+      "feasibility_status": "feasible",
+      "destination_accessible": true,
+      "dates_valid": true,
+      "budget_realistic": true
+    }
+  },
+  "next_edge": "FlightSearchAgent",
+  "confidence": 0.97,
+  "escalation": false
+}

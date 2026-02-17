@@ -1,0 +1,19 @@
+{
+  "state_patch": {
+    "hotel": {
+      "selected_option": {
+        "hotel_id": "HT-001",
+        "name": "Hotel Le Marais",
+        "location": "Paris, France",
+        "price_per_night": 200.0,
+        "currency": "USD",
+        "rating": 4.5,
+        "amenities": ["wifi", "breakfast", "gym"]
+      },
+      "booking_status": "selected"
+    }
+  },
+  "next_edge": "AttractionAgent",
+  "confidence": 0.91,
+  "escalation": false
+}

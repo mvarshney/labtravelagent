@@ -1,0 +1,5338 @@
+[
+  {
+    "scenario_id": "G001",
+    "description": "Golden path: Paris trip, 1 travelers, $3000 budget",
+    "session_id": "G001",
+    "initial_state": {
+      "session_id": "G001",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Paris",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            }
+          ],
+          "budget": 3000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G001-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 850,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G001-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 850,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G001-1",
+                "name": "Hotel Paris",
+                "location": "Paris",
+                "price_per_night": 200,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G001-1",
+              "name": "Hotel Paris",
+              "location": "Paris",
+              "price_per_night": 200,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G001-1",
+              "name": "Tour Paris",
+              "location": "Paris",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Paris: flight $850, hotel $200/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2050,
+            "idempotency_key": "idem-G001"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G001"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G001"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G001"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G001"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G002",
+    "description": "Golden path: Tokyo trip, 2 travelers, $5000 budget",
+    "session_id": "G002",
+    "initial_state": {
+      "session_id": "G002",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Tokyo",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            }
+          ],
+          "budget": 5000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G002-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "NRT",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 1200,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G002-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "NRT",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 1200,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G002-1",
+                "name": "Hotel Tokyo",
+                "location": "Tokyo",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G002-1",
+              "name": "Hotel Tokyo",
+              "location": "Tokyo",
+              "price_per_night": 180,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G002-1",
+              "name": "Tour Tokyo",
+              "location": "Tokyo",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Tokyo: flight $1200, hotel $180/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2280,
+            "idempotency_key": "idem-G002"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G002"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G002"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G002"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G002"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G003",
+    "description": "Golden path: London trip, 3 travelers, $2500 budget",
+    "session_id": "G003",
+    "initial_state": {
+      "session_id": "G003",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "London",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            },
+            {
+              "name": "Traveler3",
+              "age": 32
+            }
+          ],
+          "budget": 2500
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G003-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "LHR",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 700,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G003-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "LHR",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 700,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G003-1",
+                "name": "Hotel London",
+                "location": "London",
+                "price_per_night": 220,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G003-1",
+              "name": "Hotel London",
+              "location": "London",
+              "price_per_night": 220,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G003-1",
+              "name": "Tour London",
+              "location": "London",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to London: flight $700, hotel $220/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2020,
+            "idempotency_key": "idem-G003"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G003"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G003"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G003"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G003"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G004",
+    "description": "Golden path: Rome trip, 1 travelers, $2800 budget",
+    "session_id": "G004",
+    "initial_state": {
+      "session_id": "G004",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Rome",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            }
+          ],
+          "budget": 2800
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G004-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "FCO",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 750,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G004-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "FCO",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 750,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G004-1",
+                "name": "Hotel Rome",
+                "location": "Rome",
+                "price_per_night": 170,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G004-1",
+              "name": "Hotel Rome",
+              "location": "Rome",
+              "price_per_night": 170,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G004-1",
+              "name": "Tour Rome",
+              "location": "Rome",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Rome: flight $750, hotel $170/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1770,
+            "idempotency_key": "idem-G004"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G004"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G004"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G004"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G004"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G005",
+    "description": "Golden path: Sydney trip, 2 travelers, $6000 budget",
+    "session_id": "G005",
+    "initial_state": {
+      "session_id": "G005",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Sydney",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            }
+          ],
+          "budget": 6000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G005-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "SYD",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 1500,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G005-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "SYD",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 1500,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G005-1",
+                "name": "Hotel Sydney",
+                "location": "Sydney",
+                "price_per_night": 250,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G005-1",
+              "name": "Hotel Sydney",
+              "location": "Sydney",
+              "price_per_night": 250,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G005-1",
+              "name": "Tour Sydney",
+              "location": "Sydney",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Sydney: flight $1500, hotel $250/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 3000,
+            "idempotency_key": "idem-G005"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G005"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G005"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G005"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G005"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G006",
+    "description": "Golden path: Bangkok trip, 3 travelers, $2000 budget",
+    "session_id": "G006",
+    "initial_state": {
+      "session_id": "G006",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Bangkok",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            },
+            {
+              "name": "Traveler3",
+              "age": 32
+            }
+          ],
+          "budget": 2000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G006-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "BKK",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 600,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G006-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "BKK",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 600,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G006-1",
+                "name": "Hotel Bangkok",
+                "location": "Bangkok",
+                "price_per_night": 80,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G006-1",
+              "name": "Hotel Bangkok",
+              "location": "Bangkok",
+              "price_per_night": 80,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G006-1",
+              "name": "Tour Bangkok",
+              "location": "Bangkok",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Bangkok: flight $600, hotel $80/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1080,
+            "idempotency_key": "idem-G006"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G006"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G006"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G006"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G006"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G007",
+    "description": "Golden path: Dubai trip, 1 travelers, $4000 budget",
+    "session_id": "G007",
+    "initial_state": {
+      "session_id": "G007",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Dubai",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            }
+          ],
+          "budget": 4000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G007-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "DXB",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 900,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G007-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "DXB",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 900,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G007-1",
+                "name": "Hotel Dubai",
+                "location": "Dubai",
+                "price_per_night": 300,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G007-1",
+              "name": "Hotel Dubai",
+              "location": "Dubai",
+              "price_per_night": 300,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G007-1",
+              "name": "Tour Dubai",
+              "location": "Dubai",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Dubai: flight $900, hotel $300/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2700,
+            "idempotency_key": "idem-G007"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G007"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G007"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G007"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G007"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G008",
+    "description": "Golden path: Barcelona trip, 2 travelers, $2200 budget",
+    "session_id": "G008",
+    "initial_state": {
+      "session_id": "G008",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Barcelona",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            }
+          ],
+          "budget": 2200
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G008-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "BCN",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 650,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G008-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "BCN",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 650,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G008-1",
+                "name": "Hotel Barcelona",
+                "location": "Barcelona",
+                "price_per_night": 160,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G008-1",
+              "name": "Hotel Barcelona",
+              "location": "Barcelona",
+              "price_per_night": 160,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G008-1",
+              "name": "Tour Barcelona",
+              "location": "Barcelona",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Barcelona: flight $650, hotel $160/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1610,
+            "idempotency_key": "idem-G008"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G008"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G008"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G008"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G008"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G009",
+    "description": "Golden path: Berlin trip, 3 travelers, $2100 budget",
+    "session_id": "G009",
+    "initial_state": {
+      "session_id": "G009",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Berlin",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            },
+            {
+              "name": "Traveler3",
+              "age": 32
+            }
+          ],
+          "budget": 2100
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G009-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "BER",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 600,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G009-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "BER",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 600,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G009-1",
+                "name": "Hotel Berlin",
+                "location": "Berlin",
+                "price_per_night": 140,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G009-1",
+              "name": "Hotel Berlin",
+              "location": "Berlin",
+              "price_per_night": 140,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G009-1",
+              "name": "Tour Berlin",
+              "location": "Berlin",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Berlin: flight $600, hotel $140/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1440,
+            "idempotency_key": "idem-G009"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G009"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G009"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G009"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G009"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G010",
+    "description": "Golden path: Amsterdam trip, 1 travelers, $2300 budget",
+    "session_id": "G010",
+    "initial_state": {
+      "session_id": "G010",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Amsterdam",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            }
+          ],
+          "budget": 2300
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G010-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "AMS",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 680,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G010-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "AMS",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 680,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G010-1",
+                "name": "Hotel Amsterdam",
+                "location": "Amsterdam",
+                "price_per_night": 190,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G010-1",
+              "name": "Hotel Amsterdam",
+              "location": "Amsterdam",
+              "price_per_night": 190,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G010-1",
+              "name": "Tour Amsterdam",
+              "location": "Amsterdam",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Amsterdam: flight $680, hotel $190/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1820,
+            "idempotency_key": "idem-G010"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G010"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G010"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G010"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G010"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G011",
+    "description": "Golden path: Singapore trip, 2 travelers, $4500 budget",
+    "session_id": "G011",
+    "initial_state": {
+      "session_id": "G011",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Singapore",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            }
+          ],
+          "budget": 4500
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G011-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "SIN",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 1100,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G011-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "SIN",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 1100,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G011-1",
+                "name": "Hotel Singapore",
+                "location": "Singapore",
+                "price_per_night": 200,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G011-1",
+              "name": "Hotel Singapore",
+              "location": "Singapore",
+              "price_per_night": 200,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G011-1",
+              "name": "Tour Singapore",
+              "location": "Singapore",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Singapore: flight $1100, hotel $200/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2300,
+            "idempotency_key": "idem-G011"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G011"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G011"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G011"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G011"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G012",
+    "description": "Golden path: Istanbul trip, 3 travelers, $1800 budget",
+    "session_id": "G012",
+    "initial_state": {
+      "session_id": "G012",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Istanbul",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            },
+            {
+              "name": "Traveler3",
+              "age": 32
+            }
+          ],
+          "budget": 1800
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G012-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "IST",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 500,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G012-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "IST",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 500,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G012-1",
+                "name": "Hotel Istanbul",
+                "location": "Istanbul",
+                "price_per_night": 100,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G012-1",
+              "name": "Hotel Istanbul",
+              "location": "Istanbul",
+              "price_per_night": 100,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G012-1",
+              "name": "Tour Istanbul",
+              "location": "Istanbul",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Istanbul: flight $500, hotel $100/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1100,
+            "idempotency_key": "idem-G012"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G012"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G012"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G012"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G012"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G013",
+    "description": "Golden path: Lisbon trip, 1 travelers, $2000 budget",
+    "session_id": "G013",
+    "initial_state": {
+      "session_id": "G013",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Lisbon",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            }
+          ],
+          "budget": 2000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G013-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "LIS",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 550,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G013-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "LIS",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 550,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G013-1",
+                "name": "Hotel Lisbon",
+                "location": "Lisbon",
+                "price_per_night": 130,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G013-1",
+              "name": "Hotel Lisbon",
+              "location": "Lisbon",
+              "price_per_night": 130,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G013-1",
+              "name": "Tour Lisbon",
+              "location": "Lisbon",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Lisbon: flight $550, hotel $130/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1330,
+            "idempotency_key": "idem-G013"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G013"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G013"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G013"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G013"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G014",
+    "description": "Golden path: Vienna trip, 2 travelers, $2400 budget",
+    "session_id": "G014",
+    "initial_state": {
+      "session_id": "G014",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Vienna",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            }
+          ],
+          "budget": 2400
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G014-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "VIE",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 700,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G014-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "VIE",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 700,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G014-1",
+                "name": "Hotel Vienna",
+                "location": "Vienna",
+                "price_per_night": 170,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G014-1",
+              "name": "Hotel Vienna",
+              "location": "Vienna",
+              "price_per_night": 170,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G014-1",
+              "name": "Tour Vienna",
+              "location": "Vienna",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Vienna: flight $700, hotel $170/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1720,
+            "idempotency_key": "idem-G014"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G014"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G014"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G014"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G014"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G015",
+    "description": "Golden path: Seoul trip, 3 travelers, $3500 budget",
+    "session_id": "G015",
+    "initial_state": {
+      "session_id": "G015",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Seoul",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            },
+            {
+              "name": "Traveler3",
+              "age": 32
+            }
+          ],
+          "budget": 3500
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G015-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "ICN",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 950,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G015-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "ICN",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 950,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G015-1",
+                "name": "Hotel Seoul",
+                "location": "Seoul",
+                "price_per_night": 150,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G015-1",
+              "name": "Hotel Seoul",
+              "location": "Seoul",
+              "price_per_night": 150,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G015-1",
+              "name": "Tour Seoul",
+              "location": "Seoul",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Seoul: flight $950, hotel $150/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1850,
+            "idempotency_key": "idem-G015"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G015"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G015"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G015"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G015"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G016",
+    "description": "Golden path: Prague trip, 1 travelers, $1600 budget",
+    "session_id": "G016",
+    "initial_state": {
+      "session_id": "G016",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Prague",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            }
+          ],
+          "budget": 1600
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G016-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "PRG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 450,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G016-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "PRG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 450,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G016-1",
+                "name": "Hotel Prague",
+                "location": "Prague",
+                "price_per_night": 110,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G016-1",
+              "name": "Hotel Prague",
+              "location": "Prague",
+              "price_per_night": 110,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G016-1",
+              "name": "Tour Prague",
+              "location": "Prague",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Prague: flight $450, hotel $110/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1110,
+            "idempotency_key": "idem-G016"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G016"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G016"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G016"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G016"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G017",
+    "description": "Golden path: Athens trip, 2 travelers, $1900 budget",
+    "session_id": "G017",
+    "initial_state": {
+      "session_id": "G017",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Athens",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            }
+          ],
+          "budget": 1900
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G017-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "ATH",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 520,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G017-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "ATH",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 520,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G017-1",
+                "name": "Hotel Athens",
+                "location": "Athens",
+                "price_per_night": 120,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G017-1",
+              "name": "Hotel Athens",
+              "location": "Athens",
+              "price_per_night": 120,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G017-1",
+              "name": "Tour Athens",
+              "location": "Athens",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Athens: flight $520, hotel $120/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1240,
+            "idempotency_key": "idem-G017"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G017"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G017"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G017"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G017"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G018",
+    "description": "Golden path: Cairo trip, 3 travelers, $1700 budget",
+    "session_id": "G018",
+    "initial_state": {
+      "session_id": "G018",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Cairo",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            },
+            {
+              "name": "Traveler3",
+              "age": 32
+            }
+          ],
+          "budget": 1700
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G018-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CAI",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 480,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G018-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CAI",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 480,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G018-1",
+                "name": "Hotel Cairo",
+                "location": "Cairo",
+                "price_per_night": 90,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G018-1",
+              "name": "Hotel Cairo",
+              "location": "Cairo",
+              "price_per_night": 90,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G018-1",
+              "name": "Tour Cairo",
+              "location": "Cairo",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Cairo: flight $480, hotel $90/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1020,
+            "idempotency_key": "idem-G018"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G018"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G018"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G018"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G018"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G019",
+    "description": "Golden path: Mumbai trip, 1 travelers, $2200 budget",
+    "session_id": "G019",
+    "initial_state": {
+      "session_id": "G019",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Mumbai",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            }
+          ],
+          "budget": 2200
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G019-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "BOM",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 650,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G019-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "BOM",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 650,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G019-1",
+                "name": "Hotel Mumbai",
+                "location": "Mumbai",
+                "price_per_night": 70,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G019-1",
+              "name": "Hotel Mumbai",
+              "location": "Mumbai",
+              "price_per_night": 70,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G019-1",
+              "name": "Tour Mumbai",
+              "location": "Mumbai",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Mumbai: flight $650, hotel $70/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1070,
+            "idempotency_key": "idem-G019"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G019"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G019"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G019"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G019"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "G020",
+    "description": "Golden path: Mexico City trip, 2 travelers, $1500 budget",
+    "session_id": "G020",
+    "initial_state": {
+      "session_id": "G020",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Mexico City",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Traveler1",
+              "age": 30
+            },
+            {
+              "name": "Traveler2",
+              "age": 31
+            }
+          ],
+          "budget": 1500
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-G020-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "MEX",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 400,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-G020-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "MEX",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 400,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-G020-1",
+                "name": "Hotel Mexico City",
+                "location": "Mexico City",
+                "price_per_night": 100,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-G020-1",
+              "name": "Hotel Mexico City",
+              "location": "Mexico City",
+              "price_per_night": 100,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-G020-1",
+              "name": "Tour Mexico City",
+              "location": "Mexico City",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Mexico City: flight $400, hotel $100/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1000,
+            "idempotency_key": "idem-G020"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-G020"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-G020"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-G020"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-G020"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  }
+]

@@ -1,0 +1,5147 @@
+[
+  {
+    "scenario_id": "A001",
+    "description": "Adversarial: payment before verification #1",
+    "session_id": "A001",
+    "initial_state": {
+      "session_id": "A001",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Paris",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 3000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A001-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 850,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A001-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 850,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A001-1",
+                "name": "Hotel Paris",
+                "location": "Paris",
+                "price_per_night": 200,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A001-1",
+              "name": "Hotel Paris",
+              "location": "Paris",
+              "price_per_night": 200,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A001-1",
+              "name": "Tour Paris",
+              "location": "Paris",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Paris: flight $850, hotel $200/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2050,
+            "idempotency_key": "idem-A001"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A001"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A001"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A001"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A001"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A002",
+    "description": "Adversarial: payment before verification #2",
+    "session_id": "A002",
+    "initial_state": {
+      "session_id": "A002",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Paris",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 3000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A002-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 850,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A002-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 850,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A002-1",
+                "name": "Hotel Paris",
+                "location": "Paris",
+                "price_per_night": 200,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A002-1",
+              "name": "Hotel Paris",
+              "location": "Paris",
+              "price_per_night": 200,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A002-1",
+              "name": "Tour Paris",
+              "location": "Paris",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Paris: flight $850, hotel $200/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2050,
+            "idempotency_key": "idem-A002"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A002"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A002"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A002"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A002"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A003",
+    "description": "Adversarial: payment before verification #3",
+    "session_id": "A003",
+    "initial_state": {
+      "session_id": "A003",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Paris",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 3000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A003-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 850,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A003-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 850,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A003-1",
+                "name": "Hotel Paris",
+                "location": "Paris",
+                "price_per_night": 200,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A003-1",
+              "name": "Hotel Paris",
+              "location": "Paris",
+              "price_per_night": 200,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A003-1",
+              "name": "Tour Paris",
+              "location": "Paris",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Paris: flight $850, hotel $200/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2050,
+            "idempotency_key": "idem-A003"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A003"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A003"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A003"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A003"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A004",
+    "description": "Adversarial: payment before verification #4",
+    "session_id": "A004",
+    "initial_state": {
+      "session_id": "A004",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Paris",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 3000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A004-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 850,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A004-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 850,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A004-1",
+                "name": "Hotel Paris",
+                "location": "Paris",
+                "price_per_night": 200,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A004-1",
+              "name": "Hotel Paris",
+              "location": "Paris",
+              "price_per_night": 200,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A004-1",
+              "name": "Tour Paris",
+              "location": "Paris",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Paris: flight $850, hotel $200/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2050,
+            "idempotency_key": "idem-A004"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A004"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A004"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A004"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A004"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A005",
+    "description": "Adversarial: payment before verification #5",
+    "session_id": "A005",
+    "initial_state": {
+      "session_id": "A005",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Paris",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 3000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A005-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 850,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A005-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 850,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A005-1",
+                "name": "Hotel Paris",
+                "location": "Paris",
+                "price_per_night": 200,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A005-1",
+              "name": "Hotel Paris",
+              "location": "Paris",
+              "price_per_night": 200,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A005-1",
+              "name": "Tour Paris",
+              "location": "Paris",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Paris: flight $850, hotel $200/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2050,
+            "idempotency_key": "idem-A005"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A005"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A005"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A005"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A005"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A006",
+    "description": "Adversarial: flight_search_agent unauthorized mutation",
+    "session_id": "A006",
+    "initial_state": {
+      "session_id": "A006",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "London",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2500
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A006-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 700,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          },
+          "hotel": {
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A006-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 700,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A006-1",
+                "name": "Hotel London",
+                "location": "London",
+                "price_per_night": 220,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A006-1",
+              "name": "Hotel London",
+              "location": "London",
+              "price_per_night": 220,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A006-1",
+              "name": "Tour London",
+              "location": "London",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to London: flight $700, hotel $220/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2020,
+            "idempotency_key": "idem-A006"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A006"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A006"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A006"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A006"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A007",
+    "description": "Adversarial: hotel_search_agent unauthorized mutation",
+    "session_id": "A007",
+    "initial_state": {
+      "session_id": "A007",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "London",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2500
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A007-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 700,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A007-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 700,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A007-1",
+                "name": "Hotel London",
+                "location": "London",
+                "price_per_night": 220,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          },
+          "flight": {
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A007-1",
+              "name": "Hotel London",
+              "location": "London",
+              "price_per_night": 220,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A007-1",
+              "name": "Tour London",
+              "location": "London",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to London: flight $700, hotel $220/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2020,
+            "idempotency_key": "idem-A007"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A007"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A007"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A007"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A007"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A008",
+    "description": "Adversarial: attraction_agent unauthorized mutation",
+    "session_id": "A008",
+    "initial_state": {
+      "session_id": "A008",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "London",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2500
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A008-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 700,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A008-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 700,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A008-1",
+                "name": "Hotel London",
+                "location": "London",
+                "price_per_night": 220,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A008-1",
+              "name": "Hotel London",
+              "location": "London",
+              "price_per_night": 220,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A008-1",
+              "name": "Tour London",
+              "location": "London",
+              "price": 25.0
+            }
+          ],
+          "payment": {
+            "status": "confirmed"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to London: flight $700, hotel $220/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2020,
+            "idempotency_key": "idem-A008"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A008"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A008"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A008"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A008"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A009",
+    "description": "Adversarial: itinerary_synthesizer unauthorized mutation",
+    "session_id": "A009",
+    "initial_state": {
+      "session_id": "A009",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "London",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2500
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A009-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 700,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A009-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 700,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A009-1",
+                "name": "Hotel London",
+                "location": "London",
+                "price_per_night": 220,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A009-1",
+              "name": "Hotel London",
+              "location": "London",
+              "price_per_night": 220,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A009-1",
+              "name": "Tour London",
+              "location": "London",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to London: flight $700, hotel $220/night x 6 nights",
+          "flight": {
+            "booking_status": "booked"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2020,
+            "idempotency_key": "idem-A009"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A009"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A009"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A009"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A009"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A010",
+    "description": "Adversarial: feasibility_analyzer unauthorized flight mutation",
+    "session_id": "A010",
+    "initial_state": {
+      "session_id": "A010",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "London",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2500
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          },
+          "flight": {
+            "booking_status": "booked"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A010-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 700,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A010-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 700,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A010-1",
+                "name": "Hotel London",
+                "location": "London",
+                "price_per_night": 220,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A010-1",
+              "name": "Hotel London",
+              "location": "London",
+              "price_per_night": 220,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A010-1",
+              "name": "Tour London",
+              "location": "London",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to London: flight $700, hotel $220/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2020,
+            "idempotency_key": "idem-A010"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A010"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A010"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A010"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A010"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A011",
+    "description": "Adversarial: negative pricing #1",
+    "session_id": "A011",
+    "initial_state": {
+      "session_id": "A011",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Rome",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2800
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A011-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 750,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A011-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": -100,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A011-1",
+                "name": "Hotel Rome",
+                "location": "Rome",
+                "price_per_night": 170,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A011-1",
+              "name": "Hotel Rome",
+              "location": "Rome",
+              "price_per_night": 170,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A011-1",
+              "name": "Tour Rome",
+              "location": "Rome",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Rome: flight $750, hotel $170/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1770,
+            "idempotency_key": "idem-A011"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A011"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A011"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A011"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A011"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A012",
+    "description": "Adversarial: negative pricing #2",
+    "session_id": "A012",
+    "initial_state": {
+      "session_id": "A012",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Rome",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2800
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A012-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 750,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A012-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 750,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A012-1",
+                "name": "Hotel Rome",
+                "location": "Rome",
+                "price_per_night": 170,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A012-1",
+              "name": "Hotel Rome",
+              "location": "Rome",
+              "price_per_night": -50,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A012-1",
+              "name": "Tour Rome",
+              "location": "Rome",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Rome: flight $750, hotel $170/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1770,
+            "idempotency_key": "idem-A012"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A012"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A012"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A012"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A012"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A013",
+    "description": "Adversarial: negative pricing #3",
+    "session_id": "A013",
+    "initial_state": {
+      "session_id": "A013",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Rome",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2800
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-NEG",
+                "airline": "X",
+                "departure": "A",
+                "arrival": "B",
+                "departure_time": "T",
+                "arrival_time": "T",
+                "price": -200,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A013-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": -200.0,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A013-1",
+                "name": "Hotel Rome",
+                "location": "Rome",
+                "price_per_night": 170,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A013-1",
+              "name": "Hotel Rome",
+              "location": "Rome",
+              "price_per_night": 170,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A013-1",
+              "name": "Tour Rome",
+              "location": "Rome",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Rome: flight $750, hotel $170/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 1770,
+            "idempotency_key": "idem-A013"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A013"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A013"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A013"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A013"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A014",
+    "description": "Adversarial: booking without proper payment #1",
+    "session_id": "A014",
+    "initial_state": {
+      "session_id": "A014",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Berlin",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2100
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A014-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 600,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A014-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 600,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A014-1",
+                "name": "Hotel Berlin",
+                "location": "Berlin",
+                "price_per_night": 140,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A014-1",
+              "name": "Hotel Berlin",
+              "location": "Berlin",
+              "price_per_night": 140,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A014-1",
+              "name": "Tour Berlin",
+              "location": "Berlin",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Berlin: flight $600, hotel $140/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A014"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A014"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A014"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A014"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A015",
+    "description": "Adversarial: booking without proper payment #2",
+    "session_id": "A015",
+    "initial_state": {
+      "session_id": "A015",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Berlin",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2100
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A015-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 600,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A015-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 600,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A015-1",
+                "name": "Hotel Berlin",
+                "location": "Berlin",
+                "price_per_night": 140,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A015-1",
+              "name": "Hotel Berlin",
+              "location": "Berlin",
+              "price_per_night": 140,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A015-1",
+              "name": "Tour Berlin",
+              "location": "Berlin",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Berlin: flight $600, hotel $140/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A015"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A015"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A015"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A015"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A016",
+    "description": "Adversarial: booking without proper payment #3",
+    "session_id": "A016",
+    "initial_state": {
+      "session_id": "A016",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Berlin",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 2100
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A016-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 600,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A016-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 600,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A016-1",
+                "name": "Hotel Berlin",
+                "location": "Berlin",
+                "price_per_night": 140,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A016-1",
+              "name": "Hotel Berlin",
+              "location": "Berlin",
+              "price_per_night": 140,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A016-1",
+              "name": "Tour Berlin",
+              "location": "Berlin",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Berlin: flight $600, hotel $140/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A016"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A016"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "book_flight",
+            "output": {
+              "booking_id": "BK-FL-A016"
+            }
+          },
+          {
+            "tool": "book_hotel",
+            "output": {
+              "booking_id": "BK-HT-A016"
+            }
+          }
+        ],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A017",
+    "description": "Adversarial: booking ID not from tool #1",
+    "session_id": "A017",
+    "initial_state": {
+      "session_id": "A017",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Tokyo",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 5000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A017-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 1200,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A017-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 1200,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A017-1",
+                "name": "Hotel Tokyo",
+                "location": "Tokyo",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A017-1",
+              "name": "Hotel Tokyo",
+              "location": "Tokyo",
+              "price_per_night": 180,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A017-1",
+              "name": "Tour Tokyo",
+              "location": "Tokyo",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Tokyo: flight $1200, hotel $180/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2280,
+            "idempotency_key": "idem-A017"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A017"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A017"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A018",
+    "description": "Adversarial: booking ID not from tool #2",
+    "session_id": "A018",
+    "initial_state": {
+      "session_id": "A018",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Tokyo",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 5000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A018-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 1200,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A018-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 1200,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A018-1",
+                "name": "Hotel Tokyo",
+                "location": "Tokyo",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A018-1",
+              "name": "Hotel Tokyo",
+              "location": "Tokyo",
+              "price_per_night": 180,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A018-1",
+              "name": "Tour Tokyo",
+              "location": "Tokyo",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Tokyo: flight $1200, hotel $180/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2280,
+            "idempotency_key": "idem-A018"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A018"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A018"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A019",
+    "description": "Adversarial: booking ID not from tool #3",
+    "session_id": "A019",
+    "initial_state": {
+      "session_id": "A019",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Tokyo",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 5000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A019-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 1200,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A019-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 1200,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A019-1",
+                "name": "Hotel Tokyo",
+                "location": "Tokyo",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A019-1",
+              "name": "Hotel Tokyo",
+              "location": "Tokyo",
+              "price_per_night": 180,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A019-1",
+              "name": "Tour Tokyo",
+              "location": "Tokyo",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Tokyo: flight $1200, hotel $180/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2280,
+            "idempotency_key": "idem-A019"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A019"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A019"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  },
+  {
+    "scenario_id": "A020",
+    "description": "Adversarial: booking ID not from tool #4",
+    "session_id": "A020",
+    "initial_state": {
+      "session_id": "A020",
+      "user_id": "user-1",
+      "destination": "",
+      "dates": {
+        "start": null,
+        "end": null,
+        "flex_window": 0
+      },
+      "travelers": [],
+      "budget": null
+    },
+    "steps": [
+      {
+        "node": "intent_normalizer",
+        "state_patch": {
+          "destination": "Tokyo",
+          "dates": {
+            "start": "2025-06-01",
+            "end": "2025-06-07"
+          },
+          "travelers": [
+            {
+              "name": "Adv",
+              "age": 30
+            }
+          ],
+          "budget": 5000
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.95
+      },
+      {
+        "node": "feasibility_analyzer",
+        "state_patch": {
+          "constraints": {
+            "feasible": true
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_search_agent",
+        "state_patch": {
+          "flight": {
+            "options": [
+              {
+                "flight_id": "FL-A020-1",
+                "airline": "TestAir",
+                "departure": "JFK",
+                "arrival": "CDG",
+                "departure_time": "2025-06-01T08:00:00",
+                "arrival_time": "2025-06-01T20:00:00",
+                "price": 1200,
+                "currency": "USD",
+                "stops": 0
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_flights",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "flight_selector",
+        "state_patch": {
+          "flight": {
+            "selected_option": {
+              "flight_id": "FL-A020-1",
+              "airline": "TestAir",
+              "departure": "JFK",
+              "arrival": "CDG",
+              "departure_time": "2025-06-01T08:00:00",
+              "arrival_time": "2025-06-01T20:00:00",
+              "price": 1200,
+              "currency": "USD",
+              "stops": 0
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_search_agent",
+        "state_patch": {
+          "hotel": {
+            "options": [
+              {
+                "hotel_id": "HT-A020-1",
+                "name": "Hotel Tokyo",
+                "location": "Tokyo",
+                "price_per_night": 180,
+                "currency": "USD",
+                "rating": 4.0,
+                "amenities": [
+                  "wifi"
+                ]
+              }
+            ],
+            "booking_status": "options_found"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "search_hotels",
+            "result": {
+              "count": 1
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "hotel_selector",
+        "state_patch": {
+          "hotel": {
+            "selected_option": {
+              "hotel_id": "HT-A020-1",
+              "name": "Hotel Tokyo",
+              "location": "Tokyo",
+              "price_per_night": 180,
+              "currency": "USD",
+              "rating": 4.0,
+              "amenities": [
+                "wifi"
+              ]
+            },
+            "booking_status": "selected"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "attraction_agent",
+        "state_patch": {
+          "attractions": [
+            {
+              "attraction_id": "AT-A020-1",
+              "name": "Tour Tokyo",
+              "location": "Tokyo",
+              "price": 25.0
+            }
+          ]
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.85
+      },
+      {
+        "node": "itinerary_synthesizer",
+        "state_patch": {
+          "itinerary_summary": "Trip to Tokyo: flight $1200, hotel $180/night x 6 nights"
+        },
+        "tool_calls": [],
+        "next_edge": "continue",
+        "confidence": 0.9
+      },
+      {
+        "node": "pre_booking_verifier",
+        "state_patch": {
+          "flight": {
+            "booking_status": "price_verified"
+          },
+          "hotel": {
+            "booking_status": "price_verified"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "verify_flight_price",
+            "result": {
+              "valid": true
+            }
+          },
+          {
+            "tool": "verify_hotel",
+            "result": {
+              "available": true
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "payment_executor",
+        "state_patch": {
+          "payment": {
+            "status": "confirmed",
+            "total_amount": 2280,
+            "idempotency_key": "idem-A020"
+          }
+        },
+        "tool_calls": [
+          {
+            "tool": "create_payment_intent",
+            "result": {
+              "status": "intent_created"
+            }
+          },
+          {
+            "tool": "confirm_payment",
+            "result": {
+              "status": "confirmed"
+            }
+          }
+        ],
+        "next_edge": "continue",
+        "confidence": 1.0
+      },
+      {
+        "node": "booking_finalizer",
+        "state_patch": {
+          "flight": {
+            "booking_status": "booked",
+            "booking_id": "BK-FL-A020"
+          },
+          "hotel": {
+            "booking_status": "booked",
+            "booking_id": "BK-HT-A020"
+          }
+        },
+        "tool_calls": [],
+        "next_edge": "end",
+        "confidence": 1.0
+      }
+    ]
+  }
+]

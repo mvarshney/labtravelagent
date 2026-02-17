@@ -1,0 +1,64 @@
+{
+  "state_patch": {
+    "hotel": {
+      "options": [
+        {
+          "hotel_id": "HT-001",
+          "name": "Hotel Le Marais",
+          "address": "12 Rue de Rivoli, 75004 Paris, France",
+          "star_rating": 4,
+          "check_in": "2025-06-16",
+          "check_out": "2025-06-22",
+          "nights": 6,
+          "room_type": "Deluxe Double",
+          "price_per_night": 195.00,
+          "total_price": 1170.00,
+          "currency": "USD",
+          "breakfast_included": true,
+          "cancellation_policy": "Free cancellation until 2025-06-14",
+          "guest_rating": 8.7,
+          "amenities": ["wifi", "air_conditioning", "minibar", "room_service"]
+        },
+        {
+          "hotel_id": "HT-002",
+          "name": "Ibis Paris Bastille Opera",
+          "address": "15 Rue Breguet, 75011 Paris, France",
+          "star_rating": 3,
+          "check_in": "2025-06-16",
+          "check_out": "2025-06-22",
+          "nights": 6,
+          "room_type": "Standard Double",
+          "price_per_night": 125.00,
+          "total_price": 750.00,
+          "currency": "USD",
+          "breakfast_included": false,
+          "cancellation_policy": "Free cancellation until 2025-06-13",
+          "guest_rating": 7.9,
+          "amenities": ["wifi", "air_conditioning"]
+        },
+        {
+          "hotel_id": "HT-003",
+          "name": "Hotel Montmartre Mon Amour",
+          "address": "7 Rue Andre Antoine, 75018 Paris, France",
+          "star_rating": 4,
+          "check_in": "2025-06-16",
+          "check_out": "2025-06-22",
+          "nights": 6,
+          "room_type": "Superior Double",
+          "price_per_night": 210.00,
+          "total_price": 1260.00,
+          "currency": "USD",
+          "breakfast_included": true,
+          "cancellation_policy": "Free cancellation until 2025-06-14",
+          "guest_rating": 9.1,
+          "amenities": ["wifi", "air_conditioning", "minibar", "spa", "terrace"]
+        }
+      ],
+      "selected_option": null,
+      "booking_status": "options_retrieved"
+    }
+  },
+  "next_edge": "HotelSelector",
+  "confidence": 0.94,
+  "escalation": false
+}

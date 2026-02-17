@@ -1,0 +1,5 @@
+{
+  "default_currency": "USD",
+  "supported_currencies": ["USD", "EUR", "GBP"],
+  "mock_gateway": "stripe_test"
+}

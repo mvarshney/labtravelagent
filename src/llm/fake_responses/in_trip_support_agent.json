@@ -1,0 +1,8 @@
+{
+  "state_patch": {
+    "itinerary_summary": "Support update: Flight AF-007 on Jun 22 is currently unaffected by strike notice. Alternative options: DL-420 Jun 22 ($70 difference). Policy: Air France provides full refund or rebooking for strike disruptions."
+  },
+  "next_edge": "CriticAgent",
+  "confidence": 0.88,
+  "escalation": false
+}
